@@ -10,4 +10,5 @@ defaultproperties
      InventoryType=Class'KFDA2Weapons.da_LK2MedicShotgun'
      PickupMessage="You got the LK2 Medic AutoShotgun"
      StaticMesh=StaticMesh'KF_DA2KarmaStatics.KF_LK2M_Pickup'
+     CorrespondingPerkIndex=0
 }

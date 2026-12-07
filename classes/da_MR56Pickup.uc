@@ -20,4 +20,5 @@ defaultproperties
      StaticMesh=StaticMesh'KF_DA2KarmaStatics.KF_MR56_Pickup'
      CollisionHeight=5.000000
      PickupSound=Sound'KF_M7A3Snd.M7A3_Pickup'
+     CorrespondingPerkIndex=3
 }

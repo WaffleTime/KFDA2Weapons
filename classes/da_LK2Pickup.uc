@@ -20,4 +20,5 @@ defaultproperties
      StaticMesh=StaticMesh'KF_DA2KarmaStatics.KF_LK2_Pickup'
      CollisionHeight=5.000000
      PickupSound=Sound'KF_M4ShotgunSnd.WEP_Benelli_Foley_Pickup'
+     CorrespondingPerkIndex=1
 }
