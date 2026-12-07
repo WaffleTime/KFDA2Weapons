@@ -64,7 +64,7 @@ defaultproperties
 {
      ShellEjectClass=None
      ShellEjectBoneName="Shell_Ejector"
-     AmmoPerFire=200
+     AmmoPerFire=150
      ProjectileClass=class'da_LK2MedicProj'
      bFiringDoesntAffectMovement=True
 }

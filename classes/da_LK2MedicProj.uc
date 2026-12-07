@@ -2,6 +2,6 @@ class da_LK2MedicProj extends ScrnHealingProjectile;
 
 defaultproperties
 {
-     HealBoostAmount=21
-     InstantHealAmount=6
+     HealBoostAmount=20
+     InstantHealAmount=5
 }

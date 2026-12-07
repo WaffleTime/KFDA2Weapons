@@ -188,7 +188,12 @@ function DoTrace(Vector Start, Rotator Dir)
     }
 
     if (Other != none) {
-        Super(ScrnFire).HitFX(Other, HitLocation, HitNormal);
+        HitFX(Other, HitLocation, HitNormal);
+    }
+    else if (Weapon.ThirdPersonActor != none) {
+        // The bullet penetrated everything and flew off into open space. HitLocation is stale in this case,
+        // so report the end of the trace or the 3rd person tracer will go to the previous shot's impact.
+        HitFX(Level, End, Normal(Start - End));
     }
 
     // Turn the collision back on for any actors we turned it off
@@ -197,6 +202,16 @@ function DoTrace(Vector Start, Rotator Dir)
             IgnoreActors[i].SetCollision(true);
         }
     }
+}
+
+// ScrnFire.HitFX reports every hit (including Zeds) to the attachment, which is what the tracer needs.
+// Just keep ignoring invisible blockers like stock does.
+function HitFX(Actor HitActor, vector HitLocation, vector HitNormal)
+{
+    if (HitActor != none && HitActor.IsA('HitScanBlockingVolume'))
+        return;
+
+    super.HitFX(HitActor, HitLocation, HitNormal);
 }
 
 function da_effects_HitHack hackSpawn(Class<Actor> c, vector hitL, rotator hitN) {

@@ -33,61 +33,61 @@ var		string ScriptedTextureFallbackRef;
 
 static function PreloadAssets(Inventory Inv, optional bool bSkipRefCount)
 {
-	super.PreloadAssets(Inv, bSkipRefCount);
+     super.PreloadAssets(Inv, bSkipRefCount);
 
-	default.ZoomMat = FinalBlend(DynamicLoadObject(default.ZoomMatRef, class'FinalBlend', true));
-	default.ScriptedTextureFallback = texture(DynamicLoadObject(default.ScriptedTextureFallbackRef, class'texture', true));
+     default.ZoomMat = FinalBlend(DynamicLoadObject(default.ZoomMatRef, class'FinalBlend', true));
+     default.ScriptedTextureFallback = texture(DynamicLoadObject(default.ScriptedTextureFallbackRef, class'texture', true));
 
-	if ( Crossbow(Inv) != none )
-	{
-		Crossbow(Inv).ZoomMat = default.ZoomMat;
-		Crossbow(Inv).ScriptedTextureFallback = default.ScriptedTextureFallback;
-	}
+     if ( da_R86Sniper(Inv) != none )
+     {
+          da_R86Sniper(Inv).ZoomMat = default.ZoomMat;
+          da_R86Sniper(Inv).ScriptedTextureFallback = default.ScriptedTextureFallback;
+     }
 }
 
 static function bool UnloadAssets()
 {
-	if ( super.UnloadAssets() )
-	{
-		default.ZoomMat = none;
-		default.ScriptedTextureFallback = none;
-	}
+     if ( super.UnloadAssets() )
+     {
+          default.ZoomMat = none;
+          default.ScriptedTextureFallback = none;
+     }
 
-	return true;
+     return true;
 }
 
 exec function pfov(int thisFOV)
 {
-	if( !class'ROEngine.ROLevelInfo'.static.RODebugMode() )
-		return;
+     if( !class'ROEngine.ROLevelInfo'.static.RODebugMode() )
+          return;
 
-	scopePortalFOV = thisFOV;
+     scopePortalFOV = thisFOV;
 }
 
 exec function pPitch(int num)
 {
-	if( !class'ROEngine.ROLevelInfo'.static.RODebugMode() )
-		return;
+     if( !class'ROEngine.ROLevelInfo'.static.RODebugMode() )
+          return;
 
-	scopePitch = num;
-	scopePitchHigh = num;
+     scopePitch = num;
+     scopePitchHigh = num;
 }
 
 exec function pYaw(int num)
 {
-	if( !class'ROEngine.ROLevelInfo'.static.RODebugMode() )
-		return;
+     if( !class'ROEngine.ROLevelInfo'.static.RODebugMode() )
+          return;
 
-	scopeYaw = num;
-	scopeYawHigh = num;
+     scopeYaw = num;
+     scopeYawHigh = num;
 }
 
 simulated exec function TexSize(int i, int j)
 {
-	if( !class'ROEngine.ROLevelInfo'.static.RODebugMode() )
-		return;
+     if( !class'ROEngine.ROLevelInfo'.static.RODebugMode() )
+          return;
 
-	ScopeScriptedTexture.SetSize(i, j);
+     ScopeScriptedTexture.SetSize(i, j);
 }
 
 // Helper function for the scope system. The scope system checks here to see when it should draw the portal.
@@ -103,117 +103,117 @@ simulated function bool ShouldDrawPortal()
 
 //	if(bUsingSights && (IsInState('Idle') || IsInState('PostFiring')) && thisAnim != 'scope_shoot_last')
     if( bAimingRifle )
-		return true;
-	else
-		return false;
+          return true;
+     else
+          return false;
 }
 
 simulated function PostBeginPlay()
 {
-	super.PostBeginPlay();
+     super.PostBeginPlay();
 
     // Get new scope detail value from KFWeapon
     KFScopeDetail = class'KFMod.KFWeapon'.default.KFScopeDetail;
 
-	UpdateScopeMode();
+     UpdateScopeMode();
 }
 
 // Handles initializing and swithing between different scope modes
 simulated function UpdateScopeMode()
 {
-	if (Level.NetMode != NM_DedicatedServer && Instigator != none && Instigator.IsLocallyControlled() &&
-		Instigator.IsHumanControlled() )
+     if (Level.NetMode != NM_DedicatedServer && Instigator != none && Instigator.IsLocallyControlled() &&
+          Instigator.IsHumanControlled() )
     {
-	    if( KFScopeDetail == KF_ModelScope )
-		{
-			scopePortalFOV = default.scopePortalFOV;
-			ZoomedDisplayFOV = CalcAspectRatioAdjustedFOV(default.ZoomedDisplayFOV);
-			//bPlayerFOVZooms = false;
-			if (bAimingRifle)
-			{
-				PlayerViewOffset = XoffsetScoped;
-			}
+         if( KFScopeDetail == KF_ModelScope )
+          {
+               scopePortalFOV = default.scopePortalFOV;
+               ZoomedDisplayFOV = CalcAspectRatioAdjustedFOV(default.ZoomedDisplayFOV);
+               //bPlayerFOVZooms = false;
+               if (bAimingRifle)
+               {
+                    PlayerViewOffset = XoffsetScoped;
+               }
 
-			if( ScopeScriptedTexture == none )
-			{
-	        	ScopeScriptedTexture = ScriptedTexture(Level.ObjectPool.AllocateObject(class'ScriptedTexture'));
-			}
+               if( ScopeScriptedTexture == none )
+               {
+                  ScopeScriptedTexture = ScriptedTexture(Level.ObjectPool.AllocateObject(class'ScriptedTexture'));
+               }
 
-	        ScopeScriptedTexture.FallBackMaterial = ScriptedTextureFallback;
-	        ScopeScriptedTexture.SetSize(512,512);
-	        ScopeScriptedTexture.Client = Self;
+             ScopeScriptedTexture.FallBackMaterial = ScriptedTextureFallback;
+             ScopeScriptedTexture.SetSize(512,512);
+             ScopeScriptedTexture.Client = Self;
 
-			if( ScriptedScopeCombiner == none )
-			{
-				// Construct the Combiner
-				ScriptedScopeCombiner = Combiner(Level.ObjectPool.AllocateObject(class'Combiner'));
-	            ScriptedScopeCombiner.Material1 = Texture'KF_Weapons5_Scopes_Trip_T.Scope.MilDot';
-	            ScriptedScopeCombiner.FallbackMaterial = Shader'ScopeShaders.Zoomblur.LensShader';
-	            ScriptedScopeCombiner.CombineOperation = CO_Multiply;
-	            ScriptedScopeCombiner.AlphaOperation = AO_Use_Mask;
-	            ScriptedScopeCombiner.Material2 = ScopeScriptedTexture;
-	        }
+               if( ScriptedScopeCombiner == none )
+               {
+                    // Construct the Combiner
+                    ScriptedScopeCombiner = Combiner(Level.ObjectPool.AllocateObject(class'Combiner'));
+                 ScriptedScopeCombiner.Material1 = Texture'KF_Weapons5_Scopes_Trip_T.Scope.MilDot';
+                 ScriptedScopeCombiner.FallbackMaterial = Shader'ScopeShaders.Zoomblur.LensShader';
+                 ScriptedScopeCombiner.CombineOperation = CO_Multiply;
+                 ScriptedScopeCombiner.AlphaOperation = AO_Use_Mask;
+                 ScriptedScopeCombiner.Material2 = ScopeScriptedTexture;
+             }
 
-			if( ScopeScriptedShader == none )
-			{
-	            // Construct the scope shader
-				ScopeScriptedShader = Shader(Level.ObjectPool.AllocateObject(class'Shader'));
-				ScopeScriptedShader.Diffuse = ScriptedScopeCombiner;
-				ScopeScriptedShader.SelfIllumination = ScriptedScopeCombiner;
-				ScopeScriptedShader.FallbackMaterial = Shader'ScopeShaders.Zoomblur.LensShader';
-			}
+               if( ScopeScriptedShader == none )
+               {
+                 // Construct the scope shader
+                    ScopeScriptedShader = Shader(Level.ObjectPool.AllocateObject(class'Shader'));
+                    ScopeScriptedShader.Diffuse = ScriptedScopeCombiner;
+                    ScopeScriptedShader.SelfIllumination = ScriptedScopeCombiner;
+                    ScopeScriptedShader.FallbackMaterial = Shader'ScopeShaders.Zoomblur.LensShader';
+               }
 
-	        bInitializedScope = true;
-		}
-		else if( KFScopeDetail == KF_ModelScopeHigh )
-		{
-			scopePortalFOV = scopePortalFOVHigh;
-			ZoomedDisplayFOV = CalcAspectRatioAdjustedFOV(default.ZoomedDisplayFOVHigh);
-			//bPlayerFOVZooms = false;
-			if (bAimingRifle)
-			{
-				PlayerViewOffset = XoffsetHighDetail;
-			}
+             bInitializedScope = true;
+          }
+          else if( KFScopeDetail == KF_ModelScopeHigh )
+          {
+               scopePortalFOV = scopePortalFOVHigh;
+               ZoomedDisplayFOV = CalcAspectRatioAdjustedFOV(default.ZoomedDisplayFOVHigh);
+               //bPlayerFOVZooms = false;
+               if (bAimingRifle)
+               {
+                    PlayerViewOffset = XoffsetHighDetail;
+               }
 
-			if( ScopeScriptedTexture == none )
-			{
-	        	ScopeScriptedTexture = ScriptedTexture(Level.ObjectPool.AllocateObject(class'ScriptedTexture'));
-	        }
-			ScopeScriptedTexture.FallBackMaterial = ScriptedTextureFallback;
-	        ScopeScriptedTexture.SetSize(1024,1024);
-	        ScopeScriptedTexture.Client = Self;
+               if( ScopeScriptedTexture == none )
+               {
+                  ScopeScriptedTexture = ScriptedTexture(Level.ObjectPool.AllocateObject(class'ScriptedTexture'));
+             }
+               ScopeScriptedTexture.FallBackMaterial = ScriptedTextureFallback;
+             ScopeScriptedTexture.SetSize(1024,1024);
+             ScopeScriptedTexture.Client = Self;
 
-			if( ScriptedScopeCombiner == none )
-			{
-				// Construct the Combiner
-				ScriptedScopeCombiner = Combiner(Level.ObjectPool.AllocateObject(class'Combiner'));
-	            ScriptedScopeCombiner.Material1 = Texture'KF_Weapons5_Scopes_Trip_T.Scope.MilDot';
-	            ScriptedScopeCombiner.FallbackMaterial = Shader'ScopeShaders.Zoomblur.LensShader';
-	            ScriptedScopeCombiner.CombineOperation = CO_Multiply;
-	            ScriptedScopeCombiner.AlphaOperation = AO_Use_Mask;
-	            ScriptedScopeCombiner.Material2 = ScopeScriptedTexture;
-	        }
+               if( ScriptedScopeCombiner == none )
+               {
+                    // Construct the Combiner
+                    ScriptedScopeCombiner = Combiner(Level.ObjectPool.AllocateObject(class'Combiner'));
+                 ScriptedScopeCombiner.Material1 = Texture'KF_Weapons5_Scopes_Trip_T.Scope.MilDot';
+                 ScriptedScopeCombiner.FallbackMaterial = Shader'ScopeShaders.Zoomblur.LensShader';
+                 ScriptedScopeCombiner.CombineOperation = CO_Multiply;
+                 ScriptedScopeCombiner.AlphaOperation = AO_Use_Mask;
+                 ScriptedScopeCombiner.Material2 = ScopeScriptedTexture;
+             }
 
-			if( ScopeScriptedShader == none )
-			{
-	            // Construct the scope shader
-				ScopeScriptedShader = Shader(Level.ObjectPool.AllocateObject(class'Shader'));
-				ScopeScriptedShader.Diffuse = ScriptedScopeCombiner;
-				ScopeScriptedShader.SelfIllumination = ScriptedScopeCombiner;
-				ScopeScriptedShader.FallbackMaterial = Shader'ScopeShaders.Zoomblur.LensShader';
-			}
+               if( ScopeScriptedShader == none )
+               {
+                 // Construct the scope shader
+                    ScopeScriptedShader = Shader(Level.ObjectPool.AllocateObject(class'Shader'));
+                    ScopeScriptedShader.Diffuse = ScriptedScopeCombiner;
+                    ScopeScriptedShader.SelfIllumination = ScriptedScopeCombiner;
+                    ScopeScriptedShader.FallbackMaterial = Shader'ScopeShaders.Zoomblur.LensShader';
+               }
 
             bInitializedScope = true;
-		}
-		else if (KFScopeDetail == KF_TextureScope)
-		{
-			ZoomedDisplayFOV = CalcAspectRatioAdjustedFOV(default.ZoomedDisplayFOV);
-			PlayerViewOffset.X = default.PlayerViewOffset.X;
-			//bPlayerFOVZooms = true;
+          }
+          else if (KFScopeDetail == KF_TextureScope)
+          {
+               ZoomedDisplayFOV = CalcAspectRatioAdjustedFOV(default.ZoomedDisplayFOV);
+               PlayerViewOffset.X = default.PlayerViewOffset.X;
+               //bPlayerFOVZooms = true;
 
-			bInitializedScope = true;
-		}
-	}
+               bInitializedScope = true;
+          }
+     }
 }
 
 simulated event RenderTexture(ScriptedTexture Tex)
@@ -237,64 +237,64 @@ simulated event RenderTexture(ScriptedTexture Tex)
 
 function float GetAIRating()
 {
-	local AIController B;
+     local AIController B;
 
-	B = AIController(Instigator.Controller);
-	if ( (B == None) || (B.Enemy == None) )
-		return AIRating;
+     B = AIController(Instigator.Controller);
+     if ( (B == None) || (B.Enemy == None) )
+          return AIRating;
 
-	return (AIRating + 0.0003 * FClamp(1500 - VSize(B.Enemy.Location - Instigator.Location),0,1000));
+     return (AIRating + 0.0003 * FClamp(1500 - VSize(B.Enemy.Location - Instigator.Location),0,1000));
 }
 
 function byte BestMode()
 {
-	return 0;
+     return 0;
 }
 
 function bool RecommendRangedAttack()
 {
-	return true;
+     return true;
 }
 
 //TODO: LONG ranged?
 function bool RecommendLongRangedAttack()
 {
-	return true;
+     return true;
 }
 
 function float SuggestAttackStyle()
 {
-	return -1.0;
+     return -1.0;
 }
 
 
 simulated function SetZoomBlendColor(Canvas c)
 {
-	local Byte    val;
-	local Color   clr;
-	local Color   fog;
+     local Byte    val;
+     local Color   clr;
+     local Color   fog;
 
-	clr.R = 255;
-	clr.G = 255;
-	clr.B = 255;
-	clr.A = 255;
+     clr.R = 255;
+     clr.G = 255;
+     clr.B = 255;
+     clr.A = 255;
 
-	if( Instigator.Region.Zone.bDistanceFog )
-	{
-		fog = Instigator.Region.Zone.DistanceFogColor;
-		val = 0;
-		val = Max( val, fog.R);
-		val = Max( val, fog.G);
-		val = Max( val, fog.B);
-		if( val > 128 )
-		{
-			val -= 128;
-			clr.R -= val;
-			clr.G -= val;
-			clr.B -= val;
-		}
-	}
-	c.DrawColor = clr;
+     if( Instigator.Region.Zone.bDistanceFog )
+     {
+          fog = Instigator.Region.Zone.DistanceFogColor;
+          val = 0;
+          val = Max( val, fog.R);
+          val = Max( val, fog.G);
+          val = Max( val, fog.B);
+          if( val > 128 )
+          {
+               val -= 128;
+               clr.R -= val;
+               clr.G -= val;
+               clr.B -= val;
+          }
+     }
+     c.DrawColor = clr;
 }
 
 
@@ -308,18 +308,18 @@ simulated function ZoomIn(bool bAnimateTransition)
 {
     super(BaseKFWeapon).ZoomIn(bAnimateTransition);
 
-	bAimingRifle = True;
+     bAimingRifle = True;
 
-	if( KFHumanPawn(Instigator)!=None )
-		KFHumanPawn(Instigator).SetAiming(True);
+     if( KFHumanPawn(Instigator)!=None )
+          KFHumanPawn(Instigator).SetAiming(True);
 
-	if( Level.NetMode != NM_DedicatedServer && KFPlayerController(Instigator.Controller) != none )
-	{
-		if( AimInSound != none )
-		{
+     if( Level.NetMode != NM_DedicatedServer && KFPlayerController(Instigator.Controller) != none )
+     {
+          if( AimInSound != none )
+          {
             PlayOwnedSound(AimInSound, SLOT_Interact,,,,, false);
         }
-	}
+     }
 }
 
 /**
@@ -332,19 +332,19 @@ simulated function ZoomOut(bool bAnimateTransition)
 {
     super.ZoomOut(bAnimateTransition);
 
-	bAimingRifle = False;
+     bAimingRifle = False;
 
-	if( KFHumanPawn(Instigator)!=None )
-		KFHumanPawn(Instigator).SetAiming(False);
+     if( KFHumanPawn(Instigator)!=None )
+          KFHumanPawn(Instigator).SetAiming(False);
 
-	if( Level.NetMode != NM_DedicatedServer && KFPlayerController(Instigator.Controller) != none )
-	{
-		if( AimOutSound != none )
-		{
+     if( Level.NetMode != NM_DedicatedServer && KFPlayerController(Instigator.Controller) != none )
+     {
+          if( AimOutSound != none )
+          {
             PlayOwnedSound(AimOutSound, SLOT_Interact,,,,, false);
         }
         KFPlayerController(Instigator.Controller).TransitionFOV(KFPlayerController(Instigator.Controller).DefaultFOV,0.0);
-	}
+     }
 }
 
 /**
@@ -366,30 +366,30 @@ simulated event OnZoomInFinished()
         }
     }
 
-	if( Level.NetMode != NM_DedicatedServer && KFPlayerController(Instigator.Controller) != none &&
+     if( Level.NetMode != NM_DedicatedServer && KFPlayerController(Instigator.Controller) != none &&
         KFScopeDetail == KF_TextureScope )
-	{
-		KFPlayerController(Instigator.Controller).TransitionFOV(PlayerIronSightFOV,0.0);
-	}
+     {
+          KFPlayerController(Instigator.Controller).TransitionFOV(PlayerIronSightFOV,0.0);
+     }
 }
 
 simulated event RenderOverlays(Canvas Canvas)
 {
     local int m;
-	local PlayerController PC;
+     local PlayerController PC;
 
     if (Instigator == None)
         return;
 
     // Lets avoid having to do multiple casts every tick - Ramm
-	PC = PlayerController(Instigator.Controller);
+     PC = PlayerController(Instigator.Controller);
 
-	if(PC == None)
-		return;
+     if(PC == None)
+          return;
 
     if(!bInitializedScope && PC != none )
-	{
-    	  UpdateScopeMode();
+     {
+           UpdateScopeMode();
     }
 
     // draw muzzleflashes/smoke for all fire modes so idle state won't
@@ -397,7 +397,7 @@ simulated event RenderOverlays(Canvas Canvas)
     Canvas.DrawActor(None, false, true); // amb: Clear the z-buffer here
 
     for (m = 0; m < NUM_FIRE_MODES; m++)
-	{
+     {
         if (FireMode[m] != None)
         {
             FireMode[m].DrawMuzzleFlash(Canvas);
@@ -408,60 +408,60 @@ simulated event RenderOverlays(Canvas Canvas)
     SetLocation( Instigator.Location + Instigator.CalcDrawOffset(self) );
     SetRotation( Instigator.GetViewRotation() + ZoomRotInterp);
 
-	PreDrawFPWeapon();	// Laurent -- Hook to override things before render (like rotation if using a staticmesh)
+     PreDrawFPWeapon();	// Laurent -- Hook to override things before render (like rotation if using a staticmesh)
 
- 	if(bAimingRifle && PC != none && (KFScopeDetail == KF_ModelScope || KFScopeDetail == KF_ModelScopeHigh))
- 	{
- 		if (ShouldDrawPortal())
- 		{
-			if ( ScopeScriptedTexture != none )
-			{
-				Skins[LenseMaterialID] = ScopeScriptedShader;
-				ScopeScriptedTexture.Client = Self;   // Need this because this can get corrupted - Ramm
-				ScopeScriptedTexture.Revision = (ScopeScriptedTexture.Revision +1);
-			}
- 		}
+      if(bAimingRifle && PC != none && (KFScopeDetail == KF_ModelScope || KFScopeDetail == KF_ModelScopeHigh))
+      {
+           if (ShouldDrawPortal())
+           {
+               if ( ScopeScriptedTexture != none )
+               {
+                    Skins[LenseMaterialID] = ScopeScriptedShader;
+                    ScopeScriptedTexture.Client = Self;   // Need this because this can get corrupted - Ramm
+                    ScopeScriptedTexture.Revision = (ScopeScriptedTexture.Revision +1);
+               }
+           }
 
-		bDrawingFirstPerson = true;
- 	    Canvas.DrawBoundActor(self, false, false,DisplayFOV,PC.Rotation,rot(0,0,0),Instigator.CalcZoomedDrawOffset(self));
-      	bDrawingFirstPerson = false;
-	}
+          bDrawingFirstPerson = true;
+          Canvas.DrawBoundActor(self, false, false,DisplayFOV,PC.Rotation,rot(0,0,0),Instigator.CalcZoomedDrawOffset(self));
+           bDrawingFirstPerson = false;
+     }
     // Added "bInIronViewCheck here. Hopefully it prevents us getting the scope overlay when not zoomed.
     // Its a bit of a band-aid solution, but it will work til we get to the root of the problem - Ramm 08/12/04
-	else if( KFScopeDetail == KF_TextureScope && PC.DesiredFOV == PlayerIronSightFOV && bAimingRifle)
-	{
-		Skins[LenseMaterialID] = ScriptedTextureFallback;
+     else if( KFScopeDetail == KF_TextureScope && PC.DesiredFOV == PlayerIronSightFOV && bAimingRifle)
+     {
+          Skins[LenseMaterialID] = ScriptedTextureFallback;
 
-		SetZoomBlendColor(Canvas);
+          SetZoomBlendColor(Canvas);
 
-		//Black-out either side of the main zoom circle.
-		Canvas.Style = ERenderStyle.STY_Normal;
-		Canvas.SetPos(0, 0);
-		Canvas.DrawTile(ZoomMat, (Canvas.SizeX - Canvas.SizeY) / 2, Canvas.SizeY, 0.0, 0.0, 8, 8);
-		Canvas.SetPos(Canvas.SizeX, 0);
-		Canvas.DrawTile(ZoomMat, -(Canvas.SizeX - Canvas.SizeY) / 2, Canvas.SizeY, 0.0, 0.0, 8, 8);
+          //Black-out either side of the main zoom circle.
+          Canvas.Style = ERenderStyle.STY_Normal;
+          Canvas.SetPos(0, 0);
+          Canvas.DrawTile(ZoomMat, (Canvas.SizeX - Canvas.SizeY) / 2, Canvas.SizeY, 0.0, 0.0, 8, 8);
+          Canvas.SetPos(Canvas.SizeX, 0);
+          Canvas.DrawTile(ZoomMat, -(Canvas.SizeX - Canvas.SizeY) / 2, Canvas.SizeY, 0.0, 0.0, 8, 8);
 
-		//The view through the scope itself.
-		Canvas.Style = 255;
-		Canvas.SetPos((Canvas.SizeX - Canvas.SizeY) / 2,0);
-		Canvas.DrawTile(ZoomMat, Canvas.SizeY, Canvas.SizeY, 0.0, 0.0, 1024, 1024);
+          //The view through the scope itself.
+          Canvas.Style = 255;
+          Canvas.SetPos((Canvas.SizeX - Canvas.SizeY) / 2,0);
+          Canvas.DrawTile(ZoomMat, Canvas.SizeY, Canvas.SizeY, 0.0, 0.0, 1024, 1024);
 
-		//Draw some useful text.
-		Canvas.Font = Canvas.MedFont;
-		Canvas.SetDrawColor(200,150,0);
+          //Draw some useful text.
+          Canvas.Font = Canvas.MedFont;
+          Canvas.SetDrawColor(200,150,0);
 
-		Canvas.SetPos(Canvas.SizeX * 0.16, Canvas.SizeY * 0.43);
-		Canvas.DrawText("Zoom: 3.0");
+          Canvas.SetPos(Canvas.SizeX * 0.16, Canvas.SizeY * 0.43);
+          Canvas.DrawText("Zoom: 3.0");
 
-		Canvas.SetPos(Canvas.SizeX * 0.16, Canvas.SizeY * 0.47);
-	}
- 	else
- 	{
-		Skins[LenseMaterialID] = ScriptedTextureFallback;
-		bDrawingFirstPerson = true;
-		Canvas.DrawActor(self, false, false, DisplayFOV);
-		bDrawingFirstPerson = false;
- 	}
+          Canvas.SetPos(Canvas.SizeX * 0.16, Canvas.SizeY * 0.47);
+     }
+      else
+      {
+          Skins[LenseMaterialID] = ScriptedTextureFallback;
+          bDrawingFirstPerson = true;
+          Canvas.DrawActor(self, false, false, DisplayFOV);
+          bDrawingFirstPerson = false;
+      }
 }
 
 //=============================================================================
@@ -492,29 +492,29 @@ simulated event RenderOverlays(Canvas Canvas)
 // Adjust a single FOV based on the current aspect ratio. Adjust FOV is the default NON-aspect ratio adjusted FOV to adjust
 simulated function float CalcAspectRatioAdjustedFOV(float AdjustFOV)
 {
-	local KFPlayerController KFPC;
-	local float ResX, ResY;
-	local float AspectRatio;
+     local KFPlayerController KFPC;
+     local float ResX, ResY;
+     local float AspectRatio;
 
-	KFPC = KFPlayerController(Level.GetLocalPlayerController());
+     KFPC = KFPlayerController(Level.GetLocalPlayerController());
 
-	if( KFPC == none )
-	{
-		return AdjustFOV;
-	}
+     if( KFPC == none )
+     {
+          return AdjustFOV;
+     }
 
-	ResX = float(GUIController(KFPC.Player.GUIController).ResX);
-	ResY = float(GUIController(KFPC.Player.GUIController).ResY);
-	AspectRatio = ResX / ResY;
+     ResX = float(GUIController(KFPC.Player.GUIController).ResX);
+     ResY = float(GUIController(KFPC.Player.GUIController).ResY);
+     AspectRatio = ResX / ResY;
 
-	if ( KFPC.bUseTrueWideScreenFOV && AspectRatio >= 1.60 ) //1.6 = 16/10 which is 16:10 ratio and 16:9 comes to 1.77
-	{
-		return CalcFOVForAspectRatio(AdjustFOV);
-	}
-	else
-	{
-		return AdjustFOV;
-	}
+     if ( KFPC.bUseTrueWideScreenFOV && AspectRatio >= 1.60 ) //1.6 = 16/10 which is 16:10 ratio and 16:9 comes to 1.77
+     {
+          return CalcFOVForAspectRatio(AdjustFOV);
+     }
+     else
+     {
+          return AdjustFOV;
+     }
 }
 
 //------------------------------------------------------------------------------
@@ -524,64 +524,64 @@ simulated function float CalcAspectRatioAdjustedFOV(float AdjustFOV)
 //------------------------------------------------------------------------------
 simulated function AdjustIngameScope()
 {
-	local PlayerController PC;
+     local PlayerController PC;
 
     // Lets avoid having to do multiple casts every tick - Ramm
-	PC = PlayerController(Instigator.Controller);
+     PC = PlayerController(Instigator.Controller);
 
-	if( !bHasScope )
-		return;
+     if( !bHasScope )
+          return;
 
-	switch (KFScopeDetail)
-	{
-		case KF_ModelScope:
-			if( bAimingRifle )
-				DisplayFOV = CalcAspectRatioAdjustedFOV(default.ZoomedDisplayFOV);
-			if ( PC.DesiredFOV == PlayerIronSightFOV && bAimingRifle )
-			{
-            	if( Level.NetMode != NM_DedicatedServer && KFPlayerController(Instigator.Controller) != none )
-            	{
+     switch (KFScopeDetail)
+     {
+          case KF_ModelScope:
+               if( bAimingRifle )
+                    DisplayFOV = CalcAspectRatioAdjustedFOV(default.ZoomedDisplayFOV);
+               if ( PC.DesiredFOV == PlayerIronSightFOV && bAimingRifle )
+               {
+                 if( Level.NetMode != NM_DedicatedServer && KFPlayerController(Instigator.Controller) != none )
+                 {
                     KFPlayerController(Instigator.Controller).TransitionFOV(KFPlayerController(Instigator.Controller).DefaultFOV,0.0);
 }
-			}
-			break;
+               }
+               break;
 
-		case KF_TextureScope:
-			if( bAimingRifle )
-				DisplayFOV = CalcAspectRatioAdjustedFOV(default.ZoomedDisplayFOV);
-			if ( bAimingRifle && PC.DesiredFOV != PlayerIronSightFOV )
-			{
-            	if( Level.NetMode != NM_DedicatedServer && KFPlayerController(Instigator.Controller) != none )
-            	{
-            		KFPlayerController(Instigator.Controller).TransitionFOV(PlayerIronSightFOV,0.0);
-            	}
-			}
-			break;
+          case KF_TextureScope:
+               if( bAimingRifle )
+                    DisplayFOV = CalcAspectRatioAdjustedFOV(default.ZoomedDisplayFOV);
+               if ( bAimingRifle && PC.DesiredFOV != PlayerIronSightFOV )
+               {
+                 if( Level.NetMode != NM_DedicatedServer && KFPlayerController(Instigator.Controller) != none )
+                 {
+                      KFPlayerController(Instigator.Controller).TransitionFOV(PlayerIronSightFOV,0.0);
+                 }
+               }
+               break;
 
-		case KF_ModelScopeHigh:
-			if( bAimingRifle )
-			{
-				if( ZoomedDisplayFOVHigh > 0 )
-				{
-					DisplayFOV = CalcAspectRatioAdjustedFOV(default.ZoomedDisplayFOVHigh);
-				}
-				else
-				{
-					DisplayFOV = CalcAspectRatioAdjustedFOV(default.ZoomedDisplayFOV);
-				}
-			}
-			if ( bAimingRifle && PC.DesiredFOV == PlayerIronSightFOV )
-			{
-            	if( Level.NetMode != NM_DedicatedServer && KFPlayerController(Instigator.Controller) != none )
-            	{
+          case KF_ModelScopeHigh:
+               if( bAimingRifle )
+               {
+                    if( ZoomedDisplayFOVHigh > 0 )
+                    {
+                         DisplayFOV = CalcAspectRatioAdjustedFOV(default.ZoomedDisplayFOVHigh);
+                    }
+                    else
+                    {
+                         DisplayFOV = CalcAspectRatioAdjustedFOV(default.ZoomedDisplayFOV);
+                    }
+               }
+               if ( bAimingRifle && PC.DesiredFOV == PlayerIronSightFOV )
+               {
+                 if( Level.NetMode != NM_DedicatedServer && KFPlayerController(Instigator.Controller) != none )
+                 {
                     KFPlayerController(Instigator.Controller).TransitionFOV(KFPlayerController(Instigator.Controller).DefaultFOV,0.0);
-            	}
-			}
-			break;
-	}
+                 }
+               }
+               break;
+     }
 
-	// Make any chagned to the scope setup
-	UpdateScopeMode();
+     // Make any chagned to the scope setup
+     UpdateScopeMode();
 }
 
 simulated event Destroyed()
@@ -595,17 +595,17 @@ simulated event Destroyed()
 
     if (ScriptedScopeCombiner != None)
     {
-		ScriptedScopeCombiner.Material2 = none;
-		Level.ObjectPool.FreeObject(ScriptedScopeCombiner);
-		ScriptedScopeCombiner = none;
+          ScriptedScopeCombiner.Material2 = none;
+          Level.ObjectPool.FreeObject(ScriptedScopeCombiner);
+          ScriptedScopeCombiner = none;
     }
 
     if (ScopeScriptedShader != None)
     {
-		ScopeScriptedShader.Diffuse = none;
-		ScopeScriptedShader.SelfIllumination = none;
-		Level.ObjectPool.FreeObject(ScopeScriptedShader);
-		ScopeScriptedShader = none;
+          ScopeScriptedShader.Diffuse = none;
+          ScopeScriptedShader.SelfIllumination = none;
+          Level.ObjectPool.FreeObject(ScopeScriptedShader);
+          ScopeScriptedShader = none;
     }
 
     Super.Destroyed();
@@ -622,17 +622,17 @@ simulated function PreTravelCleanUp()
 
     if (ScriptedScopeCombiner != None)
     {
-		ScriptedScopeCombiner.Material2 = none;
-		Level.ObjectPool.FreeObject(ScriptedScopeCombiner);
-		ScriptedScopeCombiner = none;
+          ScriptedScopeCombiner.Material2 = none;
+          Level.ObjectPool.FreeObject(ScriptedScopeCombiner);
+          ScriptedScopeCombiner = none;
     }
 
     if (ScopeScriptedShader != None)
     {
-		ScopeScriptedShader.Diffuse = none;
-		ScopeScriptedShader.SelfIllumination = none;
-		Level.ObjectPool.FreeObject(ScopeScriptedShader);
-		ScopeScriptedShader = none;
+          ScopeScriptedShader.Diffuse = none;
+          ScopeScriptedShader.SelfIllumination = none;
+          Level.ObjectPool.FreeObject(ScopeScriptedShader);
+          ScopeScriptedShader = none;
     }
 }
 
@@ -763,69 +763,69 @@ simulated function BringUp(optional Weapon PrevWeapon)
 
 defaultproperties
 {
-	//** 3d Scope **//
-  	scopePortalFOV=13.33 // 3 X
-  	XoffsetScoped = (X=0.0,Y=0.0,Z=0.0)//X=7
-  	scopePitch= 0
-  	scopeYaw= 0
-  	scopePortalFOVHigh=20.000000 // 3.0x
-  	ZoomedDisplayFOVHigh=18.000000
-  	XoffsetHighDetail = (X=0.0,Y=0.0,Z=0.0)//x=2
-  	scopePitchHigh= 0
-  	scopeYawHigh= 0
-  	KFScopeDetail=KF_ModelScope
-  	LenseMaterialID=2
-  	bHasScope=true
-    bSniping = true
-    ScriptedTextureFallbackRef="KF_DA2Weapons.Zoom.Combiner2"//Material'Weapons1st_tex.Zoomscope.LensShader'
-    ZoomMatRef="KF_Weapons5_Scopes_Trip_T.M99.MilDotFinalBlend"
-	ZoomMat=FinalBlend'KF_Weapons5_Scopes_Trip_T.M99.MilDotFinalBlend'
-    TexturedScopeTexture=Texture'KF_Weapons5_Scopes_Trip_T.Scope.MilDot'
+     //** 3d Scope **//
+     scopePortalFOV=13.33 // 3 X
+     XoffsetScoped = (X=0.0,Y=0.0,Z=0.0)//X=7
+     scopePitch= 0
+     scopeYaw= 0
+     scopePortalFOVHigh=20.000000 // 3.0x
+     ZoomedDisplayFOVHigh=18.000000
+     XoffsetHighDetail = (X=0.0,Y=0.0,Z=0.0)//x=2
+     scopePitchHigh= 0
+     scopeYawHigh= 0
+     KFScopeDetail=KF_ModelScope
+     LenseMaterialID=2
+     bHasScope=true
+     bSniping = true
+     ScriptedTextureFallbackRef="KF_DA2Weapons.Zoom.Combiner2"//Material'Weapons1st_tex.Zoomscope.LensShader'
+     ZoomMatRef="KF_Weapons5_Scopes_Trip_T.M99.MilDotFinalBlend"
+     ZoomMat=FinalBlend'KF_Weapons5_Scopes_Trip_T.M99.MilDotFinalBlend'
+     TexturedScopeTexture=Texture'KF_Weapons5_Scopes_Trip_T.Scope.MilDot'
 
 
-    ReloadAnim="reload_empty"
-    FireModeClass(0)=Class'KFDA2Weapons.da_R86Fire'
-    DisplayFOV=60.000000
-    AttachmentClass=Class'KFDA2Weapons.da_R86Attachment'
-    ItemName="R86 Sniper Rifle"
-	MeshRef="KF_DA2_Weapons.KF_R86_1st"
-    Mesh=SkeletalMesh'KF_DA2_Weapons.KF_R86_1st'
+     ReloadAnim="reload_empty"
+     FireModeClass(0)=Class'KFDA2Weapons.da_R86Fire'
+     DisplayFOV=60.000000
+     AttachmentClass=Class'KFDA2Weapons.da_R86Attachment'
+     ItemName="R86 Sniper Rifle"
+     MeshRef="KF_DA2_Weapons.KF_R86_1st"
+     Mesh=SkeletalMesh'KF_DA2_Weapons.KF_R86_1st'
 
-    SelectAnim="Ready"
-    BringUpTime=1.0
-    bHasAimingMode=True
-    MagCapacity=6
-    ReloadShortRate=1.76
-    ReloadShortAnim="Reload"
-    ReloadRate=2.34
-    ReloadAnimRate=1.000000
-    FireModeClass(1)=Class'KFMod.NoFire'
-    IdleAnim="Idle"
-    IdleAimAnim="Idle"
-    PutDownAnim="PutDown"
-    SelectSoundRef="KF_M99Snd.M99_Select"
-    AIRating=0.200000
-    Priority=15
-    Description="R86 Sniper Rifle"
-    SkinRefs(1)="KF_DA2Weapons.Skins.R86_Final"
-    SkinRefs(2)="KF_DA2Weapons.Zoom.Combiner2"
-    SleeveNum=0
-    FlashBoneName="Muzzle" 
-    StandardDisplayFOV=60.0
-    PlayerIronSightFOV=40 // Fov of the World in ADS
-    ZoomedDisplayFOV=50   // Fov of the Gun in ADS
-    WeaponReloadAnim=Reload_M7A3
-    Weight=7.0
-    bModeZeroCanDryFire=false
-    InventoryGroup=4
-    GroupOffset=14
-    PickupClass=Class'KFDA2Weapons.da_R86Pickup'
-    PlayerViewOffset=(X=18.000000,Y=10.000000,Z=-4.000000)
-    BobDamping=6.000000
-    IconCoords=(X1=434,Y1=253,X2=506,Y2=292)
-    HudImage=texture'KF_DA2Weapons.Icons.R86_Unselect'
-    SelectedHudImage=texture'KF_DA2Weapons.Icons.R86_Select'
-    TraderInfoTexture=texture'KF_DA2Weapons.Icons.R86_Trader'
-    HudImageRef="KF_DA2Weapons.Icons.R86_Unselect"
-    SelectedHudImageRef="KF_DA2Weapons.Icons.R86_Select"
+     SelectAnim="Ready"
+     BringUpTime=1.0
+     bHasAimingMode=True
+     MagCapacity=6
+     ReloadShortRate=1.76
+     ReloadShortAnim="Reload"
+     ReloadRate=2.34
+     ReloadAnimRate=1.000000
+     FireModeClass(1)=Class'KFMod.NoFire'
+     IdleAnim="Idle"
+     IdleAimAnim="Idle"
+     PutDownAnim="PutDown"
+     SelectSoundRef="KF_M99Snd.M99_Select"
+     AIRating=0.200000
+     Priority=15
+     Description="R86 Sniper Rifle"
+     SkinRefs(1)="KF_DA2Weapons.Skins.R86_Final"
+     SkinRefs(2)="KF_DA2Weapons.Zoom.Combiner2"
+     SleeveNum=0
+     FlashBoneName="Muzzle" 
+     StandardDisplayFOV=60.0
+     PlayerIronSightFOV=40 // Fov of the World in ADS
+     ZoomedDisplayFOV=50   // Fov of the Gun in ADS
+     WeaponReloadAnim=Reload_M7A3
+     Weight=7.0
+     bModeZeroCanDryFire=false
+     InventoryGroup=4
+     GroupOffset=14
+     PickupClass=Class'KFDA2Weapons.da_R86Pickup'
+     PlayerViewOffset=(X=18.000000,Y=10.000000,Z=-4.000000)
+     BobDamping=6.000000
+     IconCoords=(X1=434,Y1=253,X2=506,Y2=292)
+     HudImage=texture'KF_DA2Weapons.Icons.R86_Unselect'
+     SelectedHudImage=texture'KF_DA2Weapons.Icons.R86_Select'
+     TraderInfoTexture=texture'KF_DA2Weapons.Icons.R86_Trader'
+     HudImageRef="KF_DA2Weapons.Icons.R86_Unselect"
+     SelectedHudImageRef="KF_DA2Weapons.Icons.R86_Select"
 }

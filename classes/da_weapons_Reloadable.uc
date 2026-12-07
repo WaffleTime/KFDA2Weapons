@@ -27,6 +27,24 @@ simulated function PlayIdle()
     }
 }
 
+// Retail only swaps to the iron idle when the current anim is IdleAnim (OnZoomInFinished), so a
+// fidget that is playing when you aim keeps going. Cut it as soon as we start zooming in.
+simulated function ZoomIn(bool bAnimateTransition)
+{
+    local name CurAnim;
+    local float CurFrame, CurRate;
+
+    Super.ZoomIn(bAnimateTransition);
+
+    if (bAimingRifle && ClientState == WS_ReadyToFire && !bIsReloading)
+    {
+        GetAnimParams(0, CurAnim, CurFrame, CurRate);
+
+        if (CurAnim == Idle1 || CurAnim == Idle2)
+            PlayIdle();     // bAimingRifle is true now, so this loops IdleAimAnim (no new fidget)
+    }
+}
+
 // Thank you Mr. UT developer guy to place a "no timer running with clientstate"
 // in NATIVE code for weapons to distract us mod authors...
 /*simulated function Timer() {
