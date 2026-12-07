@@ -796,61 +796,60 @@ state PendingClientWeaponSet
 
 defaultproperties
 {
-    //** 3d Scope **//
-    scopePortalFOV=20
-    XoffsetScoped = (X=0.0,Y=0.0,Z=0.0)
-    scopePitch= 0
-    scopeYaw= 0
-    scopePortalFOVHigh=20.000000
-    ZoomedDisplayFOVHigh=70.000000
-    XoffsetHighDetail = (X=0.0,Y=0.0,Z=0.0)
-    scopePitchHigh= 0
-    scopeYawHigh= 0
-    KFScopeDetail=KF_ModelScope
-    lenseMaterialID=2
-    bHasScope=true
-    CustomCrosshair=11
-    CustomCrossHairTextureName="Crosshairs.HUD.Crosshair_Cross5"
-    ScriptedTextureFallbackRef="KF_Weapons_Trip_T.CBLens_cmb"
-    ZoomMatRef="KF_Weapons5_Scopes_Trip_T.M99.MilDotFinalBlend"
-    ZoomMat=FinalBlend'KF_Weapons5_Scopes_Trip_T.M99.MilDotFinalBlend'
-
-    Idle2="Fidgit1"
-    FireModeClass(0)=Class'KFDA2Weapons.da_MS25Fire'
-    //FireModeClass(1)=Class'KFDA2Weapons.da_MS25FireGuided' // No clue how this works
-    FireModeClass(1)=Class'KFMod.NoFire'
-    AIRating=0.800000
-    DisplayFOV=70.000000
-    StandardDisplayFOV=70.0
-    PlayerIronSightFOV=70 // Fov of the World in ADS
-    ZoomedDisplayFOV=75 //60 Fov of the GUN in ADS
-    InventoryGroup=4
-    GroupOffset=22
-    AttachmentClass=Class'KFDA2Weapons.da_MS25Attachment'
-    ItemName="MS-25 Rocket Launcher"
-    Description="MS-25 Rocket Launcher."
-	MeshRef="KF_DA2_Weapons.KF_MS25_1st"
-    Mesh=SkeletalMesh'KF_DA2_Weapons.KF_MS25_1st'
-    Skins(1)=Shader'KF_DA2Weapons.Skins.MS25_Final'
-    Skins(2)=Combiner'KF_DA2Weapons.Zoom.Combiner2'
-    SleeveNum=0
-    FlashBoneName="Muzzle"
-    ReloadRate=3.6
-    ReloadAnim="Reload"
-    bHasAimingMode=True
-    MagCapacity=4
-    IdleAnim="Idle"
-    IdleAimAnim="Idle_Iron"
-	PutDownAnim="PutDown"
-    Priority=20
-    WeaponReloadAnim=Reload_IJC_SealSqueal
-    Weight=7.0
-    PickupClass=Class'KFDA2Weapons.da_MS25Pickup'
-    PlayerViewOffset=(X=8.000000,Y=10.000000,Z=-2.000000)
-    IconCoords=(X1=169,Y1=172,X2=245,Y2=208)
-    HudImage=texture'KF_DA2Weapons.Icons.MS25_Unselect'
-    SelectedHudImage=texture'KF_DA2Weapons.Icons.MS25_Select'
-	HudImageRef="KF_DA2Weapons.Icons.MS25_Unselect"
-    SelectedHudImageRef="KF_DA2Weapons.Icons.MS25_Select"
-    TraderInfoTexture=texture'KF_DA2Weapons.Icons.MS25_Trader'
+     //** 3d Scope **//
+     scopePortalFOV=20
+     XoffsetScoped = (X=0.0,Y=0.0,Z=0.0)
+     scopePitch= 0
+     scopeYaw= 0
+     scopePortalFOVHigh=20.000000
+     ZoomedDisplayFOVHigh=70.000000
+     XoffsetHighDetail = (X=0.0,Y=0.0,Z=0.0)
+     scopePitchHigh= 0
+     scopeYawHigh= 0
+     KFScopeDetail=KF_ModelScope
+     lenseMaterialID=2
+     bHasScope=true
+     CustomCrosshair=11
+     CustomCrossHairTextureName="Crosshairs.HUD.Crosshair_Cross5"
+     ScriptedTextureFallbackRef="KF_Weapons_Trip_T.CBLens_cmb"
+     ZoomMatRef="KF_Weapons5_Scopes_Trip_T.M99.MilDotFinalBlend"
+     ZoomMat=FinalBlend'KF_Weapons5_Scopes_Trip_T.M99.MilDotFinalBlend'
+     Idle2="Fidgit1"
+     FireModeClass(0)=Class'KFDA2Weapons.da_MS25Fire'
+     //FireModeClass(1)=Class'KFDA2Weapons.da_MS25FireGuided' // No clue how this works
+     FireModeClass(1)=Class'KFMod.NoFire'
+     AIRating=0.800000
+     DisplayFOV=70.000000
+     StandardDisplayFOV=70.0
+     PlayerIronSightFOV=70 // Fov of the World in ADS
+     ZoomedDisplayFOV=75 //60 Fov of the GUN in ADS
+     InventoryGroup=4
+     GroupOffset=22
+     AttachmentClass=Class'KFDA2Weapons.da_MS25Attachment'
+     ItemName="MS-25 Rocket Launcher"
+     Description="MS-25 Rocket Launcher."
+     MeshRef="KF_DA2_Weapons.KF_MS25_1st"
+     Mesh=SkeletalMesh'KF_DA2_Weapons.KF_MS25_1st'
+     Skins(1)=Shader'KF_DA2Weapons.Skins.MS25_Final'
+     Skins(2)=Combiner'KF_DA2Weapons.Zoom.Combiner2'
+     SleeveNum=0
+     FlashBoneName="Muzzle"
+     ReloadRate=3.6
+     ReloadAnim="Reload"
+     bHasAimingMode=True
+     MagCapacity=4
+     IdleAnim="Idle"
+     IdleAimAnim="Idle_Iron"
+     PutDownAnim="PutDown"
+     Priority=20
+     WeaponReloadAnim=Reload_IJC_SealSqueal
+     Weight=7.0
+     PickupClass=Class'KFDA2Weapons.da_MS25Pickup'
+     PlayerViewOffset=(X=8.000000,Y=10.000000,Z=-2.000000)
+     IconCoords=(X1=169,Y1=172,X2=245,Y2=208)
+     HudImage=texture'KF_DA2Weapons.Icons.MS25_Unselect'
+     SelectedHudImage=texture'KF_DA2Weapons.Icons.MS25_Select'
+     HudImageRef="KF_DA2Weapons.Icons.MS25_Unselect"
+     SelectedHudImageRef="KF_DA2Weapons.Icons.MS25_Select"
+     TraderInfoTexture=texture'KF_DA2Weapons.Icons.MS25_Trader'
 }
