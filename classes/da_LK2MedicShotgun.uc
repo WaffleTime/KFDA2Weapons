@@ -393,6 +393,11 @@ simulated function ClientReload()
 // Server -> owning client: start one shell-loop anim
 simulated function ClientPlayReloadLoop()
 {
+    // High ping: this can arrive after the reload was already interrupted locally. Playing the
+    // loop now would overwrite the End/EndEmpty or fire anim that is already running.
+    if (!bIsReloading)
+        return;
+
     PlayAnim(ReloadAnim, ReloadAnimRateMod(ReloadAnimRate), 0.1);
 }
 
@@ -448,6 +453,10 @@ function BeginReloadEnd()
 // MagAmmoRemaining having replicated yet.
 simulated function ClientReloadEnd(bool bChamber)
 {
+    // Same race: a late End RPC must not restart or replace an interrupt that was handled locally
+    if (!bIsReloading)
+        return;
+
     bFinishReload = true;
     PlayReloadEnd(bChamber);
 }
