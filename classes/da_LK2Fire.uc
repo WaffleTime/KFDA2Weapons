@@ -236,5 +236,6 @@ defaultproperties
      maxHorizontalRecoilAngle=500
      TweenTime=0.025
      bFiringDoesntAffectMovement=true
+     RecoilVelocityScale=0.5
      ModeRateMult=1.0
 }

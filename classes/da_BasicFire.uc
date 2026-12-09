@@ -264,6 +264,8 @@ defaultproperties
     PenDmgReduction=0.0 // Change on weapon
     PenDmgReductionByHealth=0.0  //0.0005 zed with 100 hp remaining reduces the following damage by 5%
     DamageMin=10  // the bullet cannot over-penetrate the body if its leftover damage is lower than DamageMin
+    bFiringDoesntAffectMovement=True
+    RecoilVelocityScale=0.5
 
     RicochetSFX(0)=Sound'DA2_Various.HitSounds.BulletRicochet'
     RicochetSFX(1)=Sound'DA2_Various.HitSounds.BulletRicochet2'
